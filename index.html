@@ -1,0 +1,612 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Myanmar Pay Flow</title>
+  <!-- Roboto Font Integration -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;950&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    /* Screen transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease-in-out;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Loading circular ring mechanics */
+    .progress-ring__circle {
+      transition: stroke-dashoffset 1s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Continuous spinning animation for the loading loader track */
+    @keyframes continuous-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .spinner-active {
+      animation: continuous-spin 2s linear infinite;
+      transform-origin: center;
+    }
+
+    /* Custom elegant Toast alert */
+    #custom-toast {
+      visibility: hidden;
+      min-width: 280px;
+      background-color: #1e293b;
+      color: #fff;
+      text-align: center;
+      border-radius: 12px;
+      padding: 16px 20px;
+      position: fixed;
+      z-index: 999;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    #custom-toast.show {
+      visibility: visible;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-0 sm:p-4">
+
+  <!-- Main Container Frame: Real immersive full application view with increased spacing/scale -->
+  <div class="w-full max-w-md h-[100vh] sm:h-[860px] bg-white sm:rounded-[32px] shadow-2xl relative flex flex-col overflow-hidden sm:border-8 border-slate-900">
+    
+    <!-- Unified Toast system -->
+    <div id="custom-toast">Success</div>
+
+    <!-- MAIN APP FLOW WRAPPER -->
+    <div class="flex-grow flex flex-col overflow-hidden relative">
+
+      <!-- ==========================================
+           SCREEN 1: AMOUNT INPUT SCREEN (UI SCALED)
+           ========================================== -->
+      <div id="amount_input_screen" class="screen active flex-col h-full bg-white">
+        <!-- Expanded Header -->
+        <div class="h-16 flex items-center px-4 border-b border-gray-100 shrink-0">
+          <button class="text-gray-700 w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+            <i class="fas fa-chevron-left text-xl"></i>
+          </button>
+          <div class="flex-grow text-center font-bold text-gray-850 text-xl pr-12">Myanmar Pay (MMQR)</div>
+        </div>
+
+        <!-- Scrollable content with increased padding and sizing -->
+        <div class="flex-grow overflow-y-auto px-7 py-6">
+          <!-- Scaled Up Logo Header -->
+          <div class="flex flex-col items-center my-6">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyuSd3Mo-CNgPEuC0DAdr6ojlkn6EPnRrSyNZIPIaz8g&s=10" 
+                 alt="Myanmar Pay MMQR Logo" 
+                 class="h-24 object-contain"
+                 onerror="this.src='https://placehold.co/120x120?text=MMQR'">
+          </div>
+
+          <!-- Scaled Up Merchant Info list items -->
+          <div class="space-y-5">
+            <div class="flex justify-between items-start text-[15px] pb-1 border-b border-gray-50">
+              <span class="text-gray-500 font-semibold">Merchant Name</span>
+              <span class="font-bold text-gray-900 text-right text-[16px]">PALACE RESTAURANT</span>
+            </div>
+            <div class="flex justify-between items-start text-[15px] pb-1 border-b border-gray-50">
+              <span class="text-gray-500 font-semibold">Merchant Name (My)</span>
+              <span class="font-bold text-gray-800 text-right text-[16px]">ပလတ်စ် စားသောက်ဆိုင်</span>
+            </div>
+            <div class="flex justify-between items-start text-[15px] pb-1 border-b border-gray-50">
+              <span class="text-gray-500 font-semibold">Merchant PAN</span>
+              <span class="font-mono font-bold text-gray-900 tracking-wider">223733XXXXX5963</span>
+            </div>
+            <div class="flex justify-between items-start text-[15px] pb-1 border-b border-gray-50">
+              <span class="text-gray-500 font-semibold">Merchant City</span>
+              <span class="font-bold text-gray-800 text-[16px]">YANGON</span>
+            </div>
+            <div class="flex justify-between items-start text-[15px]">
+              <span class="text-gray-500 font-semibold">Merchant City (My)</span>
+              <span class="font-bold text-gray-800 text-[16px]">ရန်ကုန်</span>
+            </div>
+
+            <!-- Amount Input (Increased thickness and size to h-14) -->
+            <div class="pt-3">
+              <label class="block text-base font-bold text-gray-700 mb-2">Amount (MMK)</label>
+              <div class="relative flex items-center">
+                <input type="text" id="amount-field" value="45,000" 
+                  class="w-full h-14 border-2 border-gray-300 rounded-xl px-4 text-gray-900 font-extrabold text-2xl focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 bg-gray-50/50"
+                  placeholder="Enter Amount">
+              </div>
+            </div>
+
+            <!-- Expanded Remark text area -->
+            <div class="pt-2">
+              <label class="block text-base font-bold text-gray-700 mb-2">Remark</label>
+              <textarea id="remark-field" rows="3" class="w-full border-2 border-gray-200 rounded-xl p-4 text-[15px] text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 bg-gray-50/50 resize-none" placeholder="Enter remark details here"></textarea>
+            </div>
+
+            <div class="flex justify-between items-center text-base pt-3 border-t border-gray-100">
+              <span class="text-gray-500 font-semibold">Currency</span>
+              <span class="font-extrabold text-gray-900">MMK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom footer layout actions (h-14 buttons) -->
+        <div class="p-5 bg-gray-50 border-t border-gray-100 flex items-center gap-4 shrink-0">
+          <button onclick="goToConfirmPreview()" class="w-1/2 h-14 bg-[#2E9E3F] hover:bg-[#258232] text-white font-extrabold rounded-xl transition-all text-lg text-center shadow-md transform active:scale-95">
+            Accept
+          </button>
+          <button onclick="clearAmounts()" class="w-1/2 h-14 text-[#2E9E3F] hover:text-[#258232] font-extrabold transition-all text-lg text-center">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 2: CONFIRM PREVIEW SCREEN (UI SCALED)
+           ========================================== -->
+      <div id="confirm_preview_screen" class="screen flex-col h-full bg-white">
+        <!-- Header -->
+        <div class="h-16 flex items-center px-4 border-b border-gray-100 shrink-0">
+          <button onclick="changeScreen('amount_input_screen')" class="text-gray-700 w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+            <i class="fas fa-chevron-left text-xl"></i>
+          </button>
+          <div class="flex-grow text-center font-bold text-gray-800 text-xl pr-12">Confirm Payment</div>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-grow overflow-y-auto px-7 py-6">
+          <!-- Logo Display -->
+          <div class="flex flex-col items-center my-4 scale-100">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyuSd3Mo-CNgPEuC0DAdr6ojlkn6EPnRrSyNZIPIaz8g&s=10" 
+                 alt="Myanmar Pay MMQR Logo" 
+                 class="h-20 object-contain">
+          </div>
+
+          <!-- Transaction details list (Increased sizes and padding) -->
+          <div class="space-y-4 text-[15px] text-gray-600 border-b border-gray-100 pb-5">
+            <div class="flex justify-between items-start gap-4">
+              <span class="shrink-0 text-gray-400 font-semibold">End to End ID</span>
+              <span class="font-mono font-bold text-gray-800 text-right break-all">6a2a305cc3293e51139f9030</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">Transaction Date</span>
+              <span class="text-gray-800 font-bold" id="confirm-datetime-stamp">20/06/2026 17:23</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">From (Sender Name)</span>
+              <span class="text-gray-900 font-extrabold">KAUNG HTET MIN</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">Currency</span>
+              <span class="text-gray-800 font-bold">MMK</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">Phone Number</span>
+              <span class="text-gray-800 font-bold">XXXXXX3456</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">To (Merchant Name)</span>
+              <span class="text-gray-900 font-extrabold">PALACE RESTAURANT</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">Merchant PAN</span>
+              <span class="text-gray-800 font-mono font-bold tracking-wide">223733XXXXX5963</span>
+            </div>
+          </div>
+
+          <!-- Pricing breakdowns scaled up -->
+          <div class="space-y-4 text-[15px] text-gray-600 pt-5">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">Fee</span>
+              <span class="text-gray-800 font-bold">0.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 font-semibold">Discount</span>
+              <span class="text-gray-800 font-bold">0.00</span>
+            </div>
+            <div class="flex justify-between items-center pt-3 border-t-2 border-dashed border-gray-200">
+              <span class="text-gray-950 font-bold text-lg">Amount</span>
+              <span id="confirm-amt-label" class="text-gray-950 font-black text-lg">45,000.00</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-1">
+              <span class="text-gray-950 font-black text-xl">Total</span>
+              <div class="text-right">
+                <span id="confirm-total-label" class="text-[#2E9E3F] font-black text-3xl">45,000.00</span>
+                <span class="text-sm text-gray-500 font-bold ml-1">MMK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom footer confirm action buttons (h-14 buttons) -->
+        <div class="p-5 bg-gray-50 border-t border-gray-100 flex items-center shrink-0">
+          <button onclick="changeScreen('amount_input_screen')" class="w-1/2 h-14 text-[#2E9E3F] hover:text-[#258232] font-extrabold transition-all text-lg text-center">
+            Cancel
+          </button>
+          <button onclick="triggerCountdown()" class="w-1/2 h-14 bg-[#2E9E3F] hover:bg-[#258232] text-white font-extrabold rounded-xl transition-all text-lg text-center shadow-md transform active:scale-95">
+            Confirm
+          </button>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 3: LOADING COUNTDOWN SCREEN (6 SECONDS SPINNING)
+           ========================================== -->
+      <div id="loading_countdown_screen" class="screen flex-col h-full bg-white select-none">
+        <!-- Top App Banner Style Teal Bar Header -->
+        <div class="bg-[#1F7061] text-white py-8 px-6 text-center shrink-0 shadow-md">
+          <h1 class="text-xl font-bold tracking-wider uppercase">Transaction Processing</h1>
+          <p class="text-sm opacity-90 mt-1.5">Please wait while we complete your payment</p>
+        </div>
+
+        <!-- Countdown timer design segment -->
+        <div class="flex-grow flex flex-col items-center justify-center px-7 py-6">
+          <!-- Active Spinning SVG Countdown Circle ring -->
+          <div class="relative w-44 h-44 flex items-center justify-center mb-8">
+            <svg class="w-full h-full transform -rotate-90 spinner-active" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="43" stroke="#f1f5f9" stroke-width="6" fill="transparent"></circle>
+              <!-- Dasharray matching 2 * PI * r = 2 * 3.14159 * 43 ≈ 270 -->
+              <circle id="countdown-progress" cx="50" cy="50" r="43" stroke="#1f7061" stroke-width="6" fill="transparent"
+                      stroke-dasharray="270" stroke-dashoffset="0" class="progress-ring__circle" stroke-linecap="round"></circle>
+            </svg>
+            <!-- Fixed Counter Value in Middle (Not Spinning) -->
+            <div class="absolute flex flex-col items-center justify-center">
+              <span id="countdown-number" class="text-6xl font-black text-gray-800">6</span>
+              <span class="text-[11px] uppercase font-black text-gray-400 tracking-wider mt-1">Seconds</span>
+            </div>
+          </div>
+
+          <!-- Status texts -->
+          <h2 class="text-[#1F7061] font-black text-2xl text-center">Finalizing Your Payment</h2>
+          <p class="text-[15px] text-gray-500 mt-2 text-center max-w-[310px]">This should only take a moment. Please be patient.</p>
+
+          <!-- Transaction Info Instruction blue box -->
+          <div class="w-full bg-blue-50 border-2 border-blue-100 rounded-2xl p-5 text-left mt-8 shadow-sm">
+            <div class="flex items-center gap-2 text-[#2563eb] font-extrabold text-[15px] mb-3">
+              <i class="fas fa-info-circle text-lg"></i>
+              <span>Transaction Instructions</span>
+            </div>
+            <ul class="text-sm text-slate-700 space-y-2 list-disc pl-5 font-bold leading-relaxed">
+              <li>Keep this window open until the process completes</li>
+              <li>Do not attempt to make another payment during this time</li>
+              <li>Contact support if the process takes longer than 2 minutes</li>
+            </ul>
+          </div>
+
+          <!-- Footer customer assistance parameters -->
+          <div class="mt-8 text-center text-xs text-gray-400 space-y-2 w-full">
+            <p class="font-semibold">Need help? Contact at</p>
+            <p class="font-bold text-slate-600 text-sm">Call Center - <a href="tel:09776000700" class="text-blue-600 underline">09 776000700</a></p>
+            <p class="font-bold text-slate-600 text-sm">Website - <a href="https://www.mo.com.mm" target="_blank" class="text-blue-600 underline">www.mo.com.mm</a></p>
+            <p class="max-w-[340px] leading-relaxed mx-auto text-gray-400 font-normal pt-1 text-[11px]">
+              Address - Level 3, 66-76, Corner of Merchant Road and Pansodan Street, Kyauktada Tsp Yangon, 11182
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 4: SUCCESS RECEIPT SCREEN (UI SCALED TO MATCH 38739.JPG EXACTLY)
+           ========================================== -->
+      <div id="success_screen" class="screen flex-col h-full bg-white">
+        <!-- Header -->
+        <div class="h-16 flex items-center px-4 border-b border-gray-100 shrink-0">
+          <button onclick="resetApp()" class="text-gray-700 w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+            <i class="fas fa-chevron-left text-xl"></i>
+          </button>
+          <div class="flex-grow text-center font-bold text-gray-800 text-xl pr-12">MoMoney</div>
+        </div>
+
+        <!-- Receipt parameters display list content with enlarged fonts -->
+        <div class="flex-grow overflow-y-auto px-7 py-5 no-scrollbar">
+          <!-- Logo banner matching 38739.jpg -->
+          <div class="flex flex-col items-center my-4 scale-100">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyuSd3Mo-CNgPEuC0DAdr6ojlkn6EPnRrSyNZIPIaz8g&s=10" 
+                 alt="Myanmar Pay MMQR Logo" 
+                 class="h-20 object-contain">
+          </div>
+
+          <!-- Transaction details block keys list matching weights & typography of 38739.jpg -->
+          <div class="space-y-4 text-[15px]">
+            
+            <!-- End to End ID (Bold, high-contrast) -->
+            <div class="flex justify-between items-start gap-4">
+              <span class="font-extrabold text-black">End to End ID</span>
+              <button onclick="copyToClipboard('6a2a305cc3293e51139f9030')" class="font-extrabold text-black text-right break-all flex items-center gap-1.5 hover:text-green-600">
+                <span>6a2a305cc3293e51139f9030</span>
+                <i class="far fa-copy text-green-500 text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Transaction Code (Bold, high-contrast) -->
+            <div class="flex justify-between items-center gap-4">
+              <span class="font-extrabold text-black">Transaction Code</span>
+              <button onclick="copyToClipboard('266494794301')" class="font-extrabold text-black flex items-center gap-1.5 hover:text-green-600">
+                <span>266494794301</span>
+                <i class="far fa-copy text-green-500 text-sm"></i>
+              </button>
+            </div>
+
+            <!-- ClrSysRef (Bold, high-contrast) -->
+            <div class="flex justify-between items-center gap-4">
+              <span class="font-extrabold text-black">ClrSysRef</span>
+              <button onclick="copyToClipboard('0122026061110195470')" class="font-extrabold text-black flex items-center gap-1.5 hover:text-green-600">
+                <span>0122026061110195470</span>
+                <i class="far fa-copy text-green-500 text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Source (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center">
+              <span class="font-normal text-gray-500">Source</span>
+              <span class="text-gray-900 font-medium flex items-center gap-1.5">
+                MoMoney Wallet <i class="fas fa-coins text-yellow-500 text-sm"></i>
+              </span>
+            </div>
+
+            <!-- Transaction Name (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center gap-4">
+              <span class="font-normal text-gray-500">Transaction Name</span>
+              <button onclick="copyToClipboard('Payment Of MMQR')" class="font-medium text-gray-900 flex items-center gap-1.5 hover:text-green-600">
+                <span>Payment Of MMQR</span>
+                <i class="far fa-copy text-green-500 text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Transaction Date (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center">
+              <span class="font-normal text-gray-500">Transaction Date</span>
+              <span id="success-date" class="text-gray-900 font-medium">20/06/2026 17:23</span>
+            </div>
+
+            <!-- Transaction Status (Bold black, matching 38739.jpg black success state) -->
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-black">Transaction Status</span>
+              <span class="text-black font-extrabold">Success</span>
+            </div>
+
+            <!-- To (Merchant Name) (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center gap-4">
+              <span class="font-normal text-gray-500">To (Merchant Name)</span>
+              <button onclick="copyToClipboard('PALACE RESTAURANT')" class="font-medium text-gray-900 flex items-center gap-1.5 hover:text-green-600">
+                <span>PALACE RESTAURANT</span>
+                <i class="far fa-copy text-green-500 text-sm"></i>
+              </button>
+            </div>
+
+            <!-- From (Customer Name) (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center gap-4">
+              <span class="font-normal text-gray-500">From (Customer Name)</span>
+              <button onclick="copyToClipboard('KAUNG HTET MIN')" class="font-medium text-gray-900 flex items-center gap-1.5 hover:text-green-600">
+                <span>KAUNG HTET MIN</span>
+                <i class="far fa-copy text-green-500 text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Phone Number (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center">
+              <span class="font-normal text-gray-500">Phone Number</span>
+              <span class="text-gray-900 font-medium">XXXXXX3456</span>
+            </div>
+
+            <!-- Merchant PAN (Regular gray label, clean value) -->
+            <div class="flex justify-between items-center">
+              <span class="font-normal text-gray-500">Merchant PAN</span>
+              <span class="text-gray-900 font-mono font-medium tracking-wide">223733XXXXX5963</span>
+            </div>
+
+            <!-- Amount (Regular gray label, clean value) -->
+            <div class="flex justify-between">
+              <span class="font-normal text-gray-500">Amount</span>
+              <span id="success-amt" class="text-gray-900 font-medium">45,000.00 MMK</span>
+            </div>
+
+            <!-- Fee (Regular gray label, clean value) -->
+            <div class="flex justify-between">
+              <span class="font-normal text-gray-500">Fee</span>
+              <span class="text-gray-900 font-medium">0.00 MMK</span>
+            </div>
+
+            <!-- Discount (Regular gray label, clean value) -->
+            <div class="flex justify-between">
+              <span class="font-normal text-gray-500">Discount</span>
+              <span class="text-gray-900 font-medium">0.00 MMK</span>
+            </div>
+
+            <!-- Total (Bold high-contrast black label and bold black value) -->
+            <div class="flex justify-between text-lg font-black text-black pt-4 border-t-2 border-dashed border-gray-200">
+              <span>Total</span>
+              <span id="success-total" class="text-black font-black text-xl">45,000.00 MMK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Receipt bottom action controls scaled up (h-14 buttons) -->
+        <div class="p-5 bg-gray-50 border-t border-gray-100 flex items-center gap-4 shrink-0">
+          <button onclick="simulateSaveToGallery()" class="w-1/2 h-14 bg-white hover:bg-gray-100 border-2 border-gray-200 text-gray-700 font-extrabold rounded-xl flex items-center justify-center gap-2 text-[15px] transition-colors">
+            <i class="fas fa-download"></i> Save to Gallery
+          </button>
+          <button onclick="simulateShare()" class="w-1/2 h-14 bg-green-50 hover:bg-green-100 border-2 border-green-100 text-[#2E9E3F] font-extrabold rounded-xl flex items-center justify-center gap-2 text-[15px] transition-colors">
+            <i class="fas fa-share-alt"></i> Share
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Javascript Automation Logic Engine -->
+  <script>
+    // General Screen Engine Switcher
+    function changeScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    // Capture, parse, compute and transition to confirmation review screen
+    function goToConfirmPreview() {
+      const rawInputAmount = document.getElementById('amount-field').value;
+      
+      // Sanitizing inputs
+      const sanitizedAmt = parseFloat(rawInputAmount.replace(/[^0-9.]/g, ''));
+      if (isNaN(sanitizedAmt) || sanitizedAmt <= 0) {
+        showToast("Please enter a valid amount");
+        return;
+      }
+
+      // Formatting currency inputs standard
+      const formattedAmount = sanitizedAmt.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      // Synchronize values to Confirm Screen
+      document.getElementById('confirm-amt-label').textContent = formattedAmount;
+      document.getElementById('confirm-total-label').textContent = formattedAmount;
+
+      // Synchronize values to Success Screen
+      document.getElementById('success-amt').textContent = `${formattedAmount} MMK`;
+      document.getElementById('success-total').textContent = `${formattedAmount} MMK`;
+
+      // Set Dates to Real-Time equivalent matching user parameters
+      const dateInstance = new Date();
+      const currentFormattedDate = `${dateInstance.getDate().toString().padStart(2, '0')}/${(dateInstance.getMonth() + 1).toString().padStart(2, '0')}/${dateInstance.getFullYear()} ${dateInstance.getHours().toString().padStart(2, '0')}:${dateInstance.getMinutes().toString().padStart(2, '0')}`;
+      
+      document.getElementById('confirm-datetime-stamp').textContent = currentFormattedDate;
+      document.getElementById('success-date').textContent = currentFormattedDate;
+
+      // Change Screen to Confirmation Page
+      changeScreen('confirm_preview_screen');
+    }
+
+    // Progress circle and 6-second countdown management animation with spinning track
+    function triggerCountdown() {
+      changeScreen('loading_countdown_screen');
+
+      const countdownLabel = document.getElementById('countdown-number');
+      const progressCircle = document.getElementById('countdown-progress');
+      
+      let counter = 6;
+      countdownLabel.textContent = counter;
+
+      // Reset circular svg track
+      progressCircle.style.strokeDashoffset = 0;
+
+      const countdownInterval = setInterval(() => {
+        counter--;
+        countdownLabel.textContent = counter;
+
+        // Animate circular progress offset (Circumference calculation matching updated circle radius: 2 * PI * 43 ≈ 270)
+        const progressOffset = 270 - (270 * (6 - counter)) / 6;
+        progressCircle.style.strokeDashoffset = progressOffset;
+
+        if (counter <= 0) {
+          clearInterval(countdownInterval);
+          setTimeout(() => {
+            changeScreen('success_screen');
+          }, 350);
+        }
+      }, 1000);
+    }
+
+    // Safe clipboard operations logic
+    function copyToClipboard(textToCopy) {
+      const dummyInput = document.createElement('input');
+      dummyInput.value = textToCopy;
+      document.body.appendChild(dummyInput);
+      dummyInput.select();
+      
+      try {
+        const success = document.execCommand('copy');
+        if (success) {
+          showToast("Copied to clipboard!");
+        } else {
+          showToast("Copy failed, try again.");
+        }
+      } catch (err) {
+        showToast("Error copying details.");
+      }
+      
+      document.body.removeChild(dummyInput);
+    }
+
+    // Dynamic clean-up resets
+    function clearAmounts() {
+      document.getElementById('amount-field').value = "45,000";
+      document.getElementById('remark-field').value = "";
+      showToast("Fields Cleared");
+    }
+
+    function resetApp() {
+      resetFieldsAndReturn();
+    }
+
+    function resetFieldsAndReturn() {
+      document.getElementById('amount-field').value = "45,000";
+      document.getElementById('remark-field').value = "";
+      changeScreen('amount_input_screen');
+    }
+
+    // Customized premium Toast Notification Panel
+    function showToast(message) {
+      const toastEl = document.getElementById('custom-toast');
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2500);
+    }
+
+    // Mocks and utilities
+    function simulateSaveToGallery() {
+      showToast("Receipt saved to Photos gallery");
+    }
+
+    // Sharing utilities
+    function simulateShare() {
+      showToast("Sharing options triggered successfully");
+    }
+
+    // Realtime Amount Field value grouping separator formatter logic 
+    document.getElementById('amount-field').addEventListener('input', function (event) {
+      let numericVal = event.target.value.replace(/[^0-9.]/g, '');
+      if (numericVal) {
+        let textSegments = numericVal.split('.');
+        textSegments[0] = parseInt(textSegments[0], 10).toLocaleString('en-US');
+        event.target.value = textSegments.join('.');
+      } else {
+        event.target.value = '';
+      }
+    });
+  </script>
+</body>
+</html>
+
+```
